@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Lucky Wheel — Parseh Kids Music Studio</title>
+    <style>
+        /* Scoped styles prefixed with pk-music-wheel- to prevent any clashes */
+        .pk-music-wheel-container {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pk-music-wheel-container *, .pk-music-wheel-container *::before, .pk-music-wheel-container *::after {
+            box-sizing: border-box;
+        }
+
+        .pk-music-wheel-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header Section */
+        .pk-music-wheel-header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .pk-music-wheel-header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .pk-music-wheel-header p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* Intention Input Section */
+        .pk-music-wheel-intention-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        .pk-music-wheel-intention-box label {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+        }
+
+        .pk-music-wheel-intention-box .pk-music-wheel-desc {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+
+        .pk-music-wheel-intention-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(56, 189, 248, 0.3);
+            border-radius: 1rem;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .pk-music-wheel-intention-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Wheels Grid Layout */
+        .pk-music-wheel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .pk-music-wheel-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pk-music-wheel-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 1rem 0;
+            text-align: center;
+            color: #e2e8f0;
+        }
+
+        /* Canvas Wheel Container */
+        .pk-music-wheel-canvas-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+
+        .pk-music-wheel-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        /* Wheel Pointer */
+        .pk-music-wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid #f43f5e;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+            z-index: 10;
+        }
+
+        /* Current Selection Display inside Card */
+        .pk-music-wheel-selection-display {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            text-align: center;
+            min-height: 54px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .pk-music-wheel-selection-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.2rem;
+        }
+
+        .pk-music-wheel-selection-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #38bdf8;
+            word-break: break-word;
+        }
+
+        /* Controls / Buttons Section */
+        .pk-music-wheel-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .pk-music-wheel-btn {
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .pk-music-wheel-btn:active {
+            transform: scale(0.97);
+        }
+
+        .pk-music-wheel-btn-primary {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            color: white;
+            font-size: 1.1rem;
+            padding: 1rem 2.5rem;
+            box-shadow: 0 10px 20px -5px rgba(6, 182, 212, 0.4);
+        }
+
+        .pk-music-wheel-btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0891b2, #2563eb);
+            box-shadow: 0 12px 25px -5px rgba(6, 182, 212, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .pk-music-wheel-btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .pk-music-wheel-btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .pk-music-wheel-btn-accent {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .pk-music-wheel-btn-accent:hover:not(:disabled) {
+            background: linear-gradient(135deg, #db2777, #7c3aed);
+            transform: translateY(-2px);
+        }
+
+        .pk-music-wheel-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Results & Suno Prompt Section */
+        .pk-music-wheel-result-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: pkFadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes pkFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pk-music-wheel-result-section h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin: 0 0 1.5rem 0;
+            text-align: center;
+        }
+
+        .pk-music-wheel-summary-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .pk-music-wheel-badge {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 1rem;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pk-music-wheel-badge-title {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pk-music-wheel-badge-val {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f472b6;
+        }
+
+        .pk-music-wheel-prompt-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .pk-music-wheel-prompt-container label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .pk-music-wheel-prompt-textarea {
+            width: 100%;
+            height: 140px;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 1rem;
+            color: #f8fafc;
+            font-size: 1rem;
+            font-family: inherit;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .pk-music-wheel-prompt-textarea:focus {
+            border-color: #c084fc;
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.3);
+        }
+
+        .pk-music-wheel-disclaimer {
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 4px solid #38bdf8;
+            padding: 1rem;
+            border-radius: 0 1rem 1rem 0;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Toast Notification */
+        .pk-music-wheel-toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .pk-music-wheel-toast.pk-show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .pk-music-wheel-container {
+                padding: 1rem 0.5rem;
+            }
+            .pk-music-wheel-canvas-container {
+                width: 240px;
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="pk-music-wheel-container">
+    <div class="pk-music-wheel-wrapper">
+        
+        <!-- Header -->
+        <header class="pk-music-wheel-header">
+            <h1>Your Musical Fortune ✨</h1>
+            <p>What is on your mind today? Spin the wheels and discover your musical surprise!</p>
+        </header>
+
+        <!-- Intention Input Area -->
+        <section class="pk-music-wheel-intention-box">
+            <label for="pkIntentionInput">Write Your Intention</label>
+            <div class="pk-music-wheel-desc">Write a thought, a question, a dream, or simply how you feel today. Then spin the wheels and discover your musical surprise!</div>
+            <input type="text" id="pkIntentionInput" class="pk-music-wheel-intention-input" placeholder="e.g., I wonder what flying over the ocean sounds like at sunset..." aria-label="Write Your Intention">
+        </section>
+
+        <!-- Main Action Controls Top -->
+        <div class="pk-music-wheel-controls">
+            <button id="pkSpinBtn" class="pk-music-wheel-btn pk-music-wheel-btn-primary">
+                🎡 SPIN MY MUSICAL FORTUNE
+            </button>
+            <button id="pkResetBtn" class="pk-music-wheel-btn pk-music-wheel-btn-secondary">
+                🔄 RESET
+            </button>
+        </div>
+
+        <!-- Wheels Grid -->
+        <div class="pk-music-wheel-grid">
+            
+            <!-- Wheel 1: Musical Roots & Styles -->
+            <div class="pk-music-wheel-card">
+                <h3>🌍 Musical Roots & Styles</h3>
+                <div class="pk-music-wheel-canvas-container">
+                    <div class="pk-music-wheel-pointer"></div>
+                    <canvas id="pkWheel1" class="pk-music-wheel-canvas" width="400" height="400"></canvas>
+                </div>
+                <div class="pk-music-wheel-selection-display">
+                    <div class="pk-music-wheel-selection-label">Selected Style</div>
+                    <div id="pkResult1" class="pk-music-wheel-selection-value">Ready to spin!</div>
+                </div>
+            </div>
+
+            <!-- Wheel 2: Instruments Around the World -->
+            <div class="pk-music-wheel-card">
+                <h3>🪕 Instruments Around World</h3>
+                <div class="pk-music-wheel-canvas-container">
+                    <div class="pk-music-wheel-pointer"></div>
+                    <canvas id="pkWheel2" class="pk-music-wheel-canvas" width="400" height="400"></canvas>
+                </div>
+                <div class="pk-music-wheel-selection-display">
+                    <div class="pk-music-wheel-selection-label">Selected Instrument</div>
+                    <div id="pkResult2" class="pk-music-wheel-selection-value">Ready to spin!</div>
+                </div>
+            </div>
+
+            <!-- Wheel 3: Today's Mood -->
+            <div class="pk-music-wheel-card">
+                <h3>🎨 Today's Mood</h3>
+                <div class="pk-music-wheel-canvas-container">
+                    <div class="pk-music-wheel-pointer"></div>
+                    <canvas id="pkWheel3" class="pk-music-wheel-canvas" width="400" height="400"></canvas>
+                </div>
+                <div class="pk-music-wheel-selection-display">
+                    <div class="pk-music-wheel-selection-label">Selected Mood</div>
+                    <div id="pkResult3" class="pk-music-wheel-selection-value">Ready to spin!</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Results and Suno Prompt Section -->
+        <section id="pkResultSection" class="pk-music-wheel-result-section">
+            <h2>Your Musical Fortune Is...</h2>
+            
+            <div class="pk-music-wheel-summary-badges">
+                <div class="pk-music-wheel-badge">
+                    <span class="pk-music-wheel-badge-title">Style</span>
+                    <span id="pkBadgeStyle" class="pk-music-wheel-badge-val">-</span>
+                </div>
+                <div class="pk-music-wheel-badge">
+                    <span class="pk-music-wheel-badge-title">Instrument</span>
+                    <span id="pkBadgeInstrument" class="pk-music-wheel-badge-val">-</span>
+                </div>
+                <div class="pk-music-wheel-badge">
+                    <span class="pk-music-wheel-badge-title">Mood</span>
+                    <span id="pkBadgeMood" class="pk-music-wheel-badge-val">-</span>
+                </div>
+            </div>
+
+            <div class="pk-music-wheel-prompt-container">
+                <label for="pkSunoPrompt">Your Custom Suno Prompt (Editable)</label>
+                <textarea id="pkSunoPrompt" class="pk-music-wheel-prompt-textarea" aria-label="Editable Suno Prompt"></textarea>
+            </div>
+
+            <div class="pk-music-wheel-disclaimer">
+                ✨ Your musical fortune is a creative surprise, not a prediction. You are the composer — make it your own!
+            </div>
+
+            <div class="pk-music-wheel-controls">
+                <button id="pkTryAnotherBtn" class="pk-music-wheel-btn pk-music-wheel-btn-secondary">
+                    🎲 TRY ANOTHER FORTUNE
+                </button>
+                <button id="pkCopyPromptBtn" class="pk-music-wheel-btn pk-music-wheel-btn-accent">
+                    📋 COPY MY SUNO PROMPT
+                </button>
+                <a id="pkSunoLink" href="https://suno.com/create" target="_blank" rel="noopener noreferrer" class="pk-music-wheel-btn pk-music-wheel-btn-primary">
+                    🎵 CREATE MY SONG IN SUNO
+                </a>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<!-- Toast notification box -->
+<div id="pkToast" class="pk-music-wheel-toast">Prompt copied to clipboard successfully!</div>
+
+<script>
+    (function() {
+        // Complete data lists as requested
+        const stylesList = [
+            "Persian Traditional", "Persian Folk", "Turkish Traditional", "Arabic Music",
+            "Mongolian Traditional", "Japanese Traditional", "Indian Classical", "Chinese Traditional",
+            "Celtic Folk", "African Rhythms", "Flamenco", "Latin Music",
+            "Jazz", "Blues", "Rock", "Pop", "Hip-Hop", "Electronic",
+            "Cinematic / Orchestral", "Lo-fi"
+        ];
+
+        const instrumentsList = [
+            "Persian Tar", "Persian Setar", "Santur", "Kamancheh", "Daf", "Ney",
+            "Oud", "Qanun", "Turkish Saz / Bağlama", "Turkish Ney",
+            "Japanese Koto", "Japanese Shakuhachi", "Mongolian Morin Khuur",
+            "Indian Sitar", "Indian Tabla", "Chinese Erhu", "Irish Harp",
+            "Piano", "Violin", "Acoustic Guitar", "Electric Guitar",
+            "Electric Bass", "Drums", "Flute", "Saxophone", "Synthesizer", "Cello"
+        ];
+
+        const moodsList = [
+            "Joyful & Dancing", "Peaceful & Dreamy", "Deeply Sad", "Mysterious & Magical",
+            "Brave & Heroic", "Wild & Energetic", "Romantic & Tender", "Playful & Funny",
+            "Lonely & Reflective", "Hopeful & Uplifting", "Epic & Powerful", "Strange & Otherworldly",
+            "Nostalgic", "Suspenseful", "Peaceful Nature", "Celebration"
+        ];
+
+        // Color palettes for wheels
+        const palette1 = ["#f43f5e", "#fb923c", "#fbbf24", "#34d399", "#38bdf8", "#818cf8", "#c084fc", "#e879f9"];
+        const palette2 = ["#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#d946ef", "#f43f5e", "#f97316", "#eab308"];
+        const palette3 = ["#10b981", "#14b8a6", "#06b6d4", "#0ea5e9", "#6366f1", "#a855f7", "#ec4899", "#f43f5e"];
+
+        // State variables
+        let isSpinning = false;
+        let currentIndices = [0, 0, 0];
+        let currentRotationAngles = [0, 0, 0]; // in radians
+        let manualPromptEdited = false;
+        let lastIntentionValue = "";
+
+        // DOM elements
+        const canvas1 = document.getElementById('pkWheel1');
+        const canvas2 = document.getElementById('pkWheel2');
+        const canvas3 = document.getElementById('pkWheel3');
+        const ctx1 = canvas1.getContext('2d');
+        const ctx2 = canvas2.getContext('2d');
+        const ctx3 = canvas3.getContext('2d');
+
+        const result1El = document.getElementById('pkResult1');
+        const result2El = document.getElementById('pkResult2');
+        const result3El = document.getElementById('pkResult3');
+
+        const spinBtn = document.getElementById('pkSpinBtn');
+        const resetBtn = document.getElementById('pkResetBtn');
+        const tryAnotherBtn = document.getElementById('pkTryAnotherBtn');
+        const copyPromptBtn = document.getElementById('pkCopyPromptBtn');
+        const sunoLink = document.getElementById('pkSunoLink');
+
+        const intentionInput = document.getElementById('pkIntentionInput');
+        const resultSection = document.getElementById('pkResultSection');
+        const badgeStyle = document.getElementById('pkBadgeStyle');
+        const badgeInstrument = document.getElementById('pkBadgeInstrument');
+        const badgeMood = document.getElementById('pkBadgeMood');
+        const sunoPromptTextarea = document.getElementById('pkSunoPrompt');
+        const toastEl = document.getElementById('pkToast');
+
+        // Draw wheel function
+        function drawWheel(ctx, canvas, items, currentAngle, palette) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const center = width / 2;
+            const radius = center - 10;
+            const sliceAngle = (2 * Math.PI) / items.length;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.save();
+            ctx.translate(center, center);
+            ctx.rotate(currentAngle);
+
+            for (let i = 0; i < items.length; i++) {
+                const startAngle = i * sliceAngle;
+                const endAngle = (i + 1) * sliceAngle;
+
+                // Draw slice
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = palette[i % palette.length];
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Draw text
+                ctx.save();
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px system-ui, sans-serif';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(items[i], radius - 20, 4);
+                ctx.restore();
+            }
+
+            // Center cap
+            ctx.beginPath();
+            ctx.arc(0, 0, 24, 0, 2 * Math.PI);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Initialize static wheels
+        function initWheels() {
+            drawWheel(ctx1, canvas1, stylesList, currentRotationAngles[0], palette1);
+            drawWheel(ctx2, canvas2, instrumentsList, currentRotationAngles[1], palette2);
+            drawWheel(ctx3, canvas3, moodsList, currentRotationAngles[2], palette3);
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('pk-show');
+            setTimeout(() => {
+                toastEl.classList.remove('pk-show');
+            }, 3000);
+        }
+
+        // Track manual edits on prompt
+        sunoPromptTextarea.addEventListener('input', () => {
+            manualPromptEdited = true;
+        });
+
+        // Generate Suno prompt dynamically
+        function generateSunoPrompt(style, instrument, mood, intention) {
+            let cleanIntention = intention ? intention.trim() : "";
+            let intentionText = cleanIntention ? ` Inspired by this thought: "${cleanIntention}".` : "";
+            
+            return `Create an imaginative ${style.toLowerCase()} piece featuring the ${instrument.toLowerCase()} as a prominent lead instrument. Blend traditional melodic ornamentation with rich, vibrant textures. The mood is ${mood.toLowerCase()}, featuring expressive melodies, high acoustic detail, and a surprising cinematic atmosphere.${intentionText}`;
+        }
+
+        // Calculate winning index based on rotation angle (pointer is at top: -PI/2 or 3PI/2)
+        function getWinningIndex(angle, length) {
+            const sliceAngle = (2 * Math.PI) / length;
+            // Normalize angle to [0, 2PI]
+            let normalized = (2 * Math.PI - (angle % (2 * Math.PI))) % (2 * Math.PI);
+            let index = Math.floor(normalized / sliceAngle);
+            return index % length;
+        }
+
+        // Spin animation handler
+        function spinWheels() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            tryAnotherBtn.disabled = true;
+            resetBtn.disabled = true;
+
+            // Pick random target indices
+            const targetIndices = [
+                Math.floor(Math.random() * stylesList.length),
+                Math.floor(Math.random() * instrumentsList.length),
+                Math.floor(Math.random() * moodsList.length)
+            ];
+
+            const sliceAngles = [
+                (2 * Math.PI) / stylesList.length,
+                (2 * Math.PI) / instrumentsList.length,
+                (2 * Math.PI) / moodsList.length
+            ];
+
+            // Calculate target rotations (multiple full rotations + offset to center winning slice under top pointer)
+            // Pointer is at top (Angle = 3PI/2 or -PI/2). Slice i center is at i * sliceAngle + sliceAngle/2.
+            // We want (currentRotation + targetRotation) % 2PI such that the slice lands at top pointer.
+            const extraSpins = 5; // number of full spins
+            const targetRotations = [
+                currentRotationAngles[0] + (extraSpins * 2 * Math.PI) + ((2 * Math.PI - (targetIndices[0] * sliceAngles[0] + sliceAngles[0]/2)) - (currentRotationAngles[0] % (2 * Math.PI))),
+                currentRotationAngles[1] + (extraSpins * 2 * Math.PI) + ((2 * Math.PI - (targetIndices[1] * sliceAngles[1] + sliceAngles[1]/2)) - (currentRotationAngles[1] % (2 * Math.PI))),
+                currentRotationAngles[2] + (extraSpins * 2 * Math.PI) + ((2 * Math.PI - (targetIndices[2] * sliceAngles[2] + sliceAngles[2]/2)) - (currentRotationAngles[2] % (2 * Math.PI)))
+            ];
+
+            const startTime = performance.now();
+            const duration = 3500; // 3.5 seconds
+
+            function animateSpin(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic function for smooth deceleration
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+
+                currentRotationAngles[0] = currentRotationAngles[0] + (targetRotations[0] - currentRotationAngles[0]) * easeOut;
+                // For smooth rendering frame-by-frame, interpolate directly or use calculated angle progression
+                // Let's compute precisely based on start and target for robust animation:
+                
+                // Better approach: interpolate directly from initial to target with easeOut
+                let currentAngle1 = currentRotationAngles[0] + (targetRotations[0] - currentRotationAngles[0]) * (progress === 1 ? 1 : 0); // handled below
+                
+                // Let's store starting angles before animation loop
+                if (window.animStartAngles === undefined) {
+                    window.animStartAngles = [...currentRotationAngles];
+                }
+
+                const angle1 = window.animStartAngles[0] + (targetRotations[0] - window.animStartAngles[0]) * easeOut;
+                const angle2 = window.animStartAngles[1] + (targetRotations[1] - window.animStartAngles[1]) * easeOut;
+                const angle3 = window.animStartAngles[2] + (targetRotations[2] - window.animStartAngles[2]) * easeOut;
+
+                drawWheel(ctx1, canvas1, stylesList, angle1, palette1);
+                drawWheel(ctx2, canvas2, instrumentsList, angle2, palette2);
+                drawWheel(ctx3, canvas3, moodsList, angle3, palette3);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    // Animation finished
+                    currentRotationAngles[0] = targetRotations[0];
+                    currentRotationAngles[1] = targetRotations[1];
+                    currentRotationAngles[2] = targetRotations[2];
+                    window.animStartAngles = undefined;
+
+                    currentIndices[0] = targetIndices[0];
+                    currentIndices[1] = targetIndices[1];
+                    currentIndices[2] = targetIndices[2];
+
+                    const selectedStyle = stylesList[currentIndices[0]];
+                    const selectedInstrument = instrumentsList[currentIndices[1]];
+                    const selectedMood = moodsList[currentIndices[2]];
+
+                    // Update UI text
+                    result1El.textContent = selectedStyle;
+                    result2El.textContent = selectedInstrument;
+                    result3El.textContent = selectedMood;
+
+                    badgeStyle.textContent = selectedStyle;
+                    badgeInstrument.textContent = selectedInstrument;
+                    badgeMood.textContent = selectedMood;
+
+                    // Generate prompt if intention changed or not manually edited
+                    const currentIntention = intentionInput.value;
+                    if (!manualPromptEdited || currentIntention !== lastIntentionValue) {
+                        sunoPromptTextarea.value = generateSunoPrompt(selectedStyle, selectedInstrument, selectedMood, currentIntention);
+                        lastIntentionValue = currentIntention;
+                        manualPromptEdited = false;
+                    }
+
+                    // Show result section
+                    resultSection.style.display = 'block';
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    tryAnotherBtn.disabled = false;
+                    resetBtn.disabled = false;
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        // Button Event Listeners
+        spinBtn.addEventListener('click', () => {
+            spinWheels();
+        });
+
+        tryAnotherBtn.addEventListener('click', () => {
+            spinWheels();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            currentIndices = [0, 0, 0];
+            currentRotationAngles = [0, 0, 0];
+            initWheels();
+            result1El.textContent = "Ready to spin!";
+            result2El.textContent = "Ready to spin!";
+            result3El.textContent = "Ready to spin!";
+            resultSection.style.display = 'none';
+            intentionInput.value = "";
+            sunoPromptTextarea.value = "";
+            manualPromptEdited = false;
+            lastIntentionValue = "";
+        });
+
+        copyPromptBtn.addEventListener('click', () => {
+            const textToCopy = sunoPromptTextarea.value;
+            if (!textToCopy) return;
+
+            // Use robust fallback for clipboard copy
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast("Prompt copied to clipboard!");
+                }).catch(() => {
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        });
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.top = '0';
+            textarea.style.left = '0';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Prompt copied to clipboard!");
+                } else {
+                    showToast("Failed to copy. Please select and copy manually.");
+                }
+            } catch (err) {
+                showToast("Failed to copy. Please select and copy manually.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initWheels();
+        };
+
+        // Window resize handler for canvas crispness if needed
+        window.addEventListener('resize', () => {
+            initWheels();
+        });
+
+    })();
+</script>
+</body>
+</html>
